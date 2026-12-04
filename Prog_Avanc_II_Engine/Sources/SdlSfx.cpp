@@ -102,6 +102,7 @@ void SdlSfx::PauseMusic()
 void SdlSfx::StopMusic()
 {
     Mix_Pause(-1);
+    Mix_HaltMusic(); 
     Mix_RewindMusic();
 }
 
