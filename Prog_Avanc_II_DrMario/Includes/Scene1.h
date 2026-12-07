@@ -1,9 +1,12 @@
 #pragma once
 #include "BaseScene.h"
+#include "IGameObserver.h"
+#include "GameFeedback.h"
 
-namespace homer { class Engine; }
+class Game;
+class Hud;
 
-class Scene1 : public homer::BaseScene
+class Scene1 : public homer::BaseScene, public IGameObserver
 {
 public:
 	Scene1() = default;
@@ -11,15 +14,18 @@ public:
 	void Load() override;
 	void Draw() override;
 	void Update(float deltaTime) override;
-	void Unload() override {};
+	void Unload() override;
+	void OnGameOver() override;
+	void OnScoreChanged(int score) override;
+	void OnPillRotated() override;
+	void OnPillLock() override;
 private:
-	homer::Engine* m_engine = nullptr;
-	size_t m_fontId = 0;
-	int m_score = 0;
-	int m_level = 0;
-	int m_speed = 0;
-	int m_total_virus = 0;
-	int m_virus_blue = 0;
-	int m_virus_yellow = 0;
-	int m_virus_red = 0;
+	Game* m_game = nullptr;
+	Hud* m_hud = nullptr;
+	GameFeedback m_clearFeedback;
+	GameFeedback m_rotateFeedback;
+	GameFeedback m_lockFeedback;
+	size_t m_texBackground = 0;
+	size_t m_musicId = 0;
+	void DrawBackground();
 };
