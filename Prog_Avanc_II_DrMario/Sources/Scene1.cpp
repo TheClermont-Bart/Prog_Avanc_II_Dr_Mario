@@ -1,54 +1,65 @@
 #include "Scene1.h"
 #include "Engine.h"
+#include "Game.h"
 #include "PlayerController.h"
-#include "Animation.h"
-#include "Collider.h"
-#include <string>
+#include "Board.h"
+#include "Hud.h"
 
 void Scene1::Load()
 {
-	m_engine = homer::Engine::Get();
-	m_fontId = Gfx()->LoadFont("assets/DeathStar.otf", 36);
+	m_texBackground = Gfx()->LoadTexture("images/level_background_resize.png");
+	
+	homer::Entity* gameEntity = Instantiate("Game");
+	m_game = gameEntity->AddComponent<Game>();
+	
+	homer::Entity* boardEntity = Instantiate("Board");
+	Board* board = boardEntity->AddComponent<Board>();
+	board->Init(m_game);
+	board->Start();
+	
+	homer::Entity* playerEntity = Instantiate("PlayerController");
+	PlayerController* playerController = playerEntity->AddComponent<PlayerController>();
+	playerController->Init(m_game);
+	
+	homer::Entity* hudEntity = Instantiate("Hud");
+	m_hud = hudEntity->AddComponent<Hud>();
+	m_hud->Start();
+
+	m_musicId = homer::Engine::Get()->Sound()->LoadMusic("audio/level_music.mp3");
+	homer::Engine::Get()->Sound()->PlayMusic(m_musicId, -1);
+
+	size_t clean = homer::Engine::Get()->Sound()->LoadSound("audio/mainmenu_click.mp3");
+	m_clearFeedback.SetSound(clean);
+
+	size_t rotate = homer::Engine::Get()->Sound()->LoadSound("audio/rotate.mp3");
+	m_rotateFeedback.SetSound(rotate);
+
+	size_t lock = homer::Engine::Get()->Sound()->LoadSound("audio/lock.mp3");
+	m_lockFeedback.SetSound(lock);
+
+	m_game->AddObserver(m_hud);
+	m_game->AddObserver(this);
+
+	m_game->Start();
+}
+
+void Scene1::Unload()
+{
+	if(m_game != nullptr)
+	{
+		m_game->RemoveObserver(this);
+		if (m_hud != nullptr)
+		{
+			m_game->RemoveObserver(m_hud);
+		}
+		m_game = nullptr;
+	}
+	m_hud = nullptr;
 }
 
 void Scene1::Draw()
 {
-	size_t bg = Gfx()->LoadTexture("images/level_background_resize.png");
-	RectF dst{
-		0.0f,
-		0.0f,
-		static_cast<float>(homer::Engine::Get()->WindowWidth()),
-		static_cast<float>(homer::Engine::Get()->WindowHeight())
-	};
-	Gfx()->DrawTexture(bg, dst, Color(255, 255, 255, 255));
-
-	if (m_fontId != static_cast<size_t>(-1))
-	{
-		const std::string text_score = std::to_string(m_score);
-		const std::string text_level = std::to_string(m_level);
-		const std::string text_speed = std::to_string(m_speed);
-		const std::string text_total_virus = std::to_string(m_total_virus);
-		const std::string text_virus_blue = std::to_string(m_virus_blue);
-		const std::string text_virus_yellow = std::to_string(m_virus_yellow);
-		const std::string text_virus_red = std::to_string(m_virus_red);
-		int w = 0;
-		int h = 0;
-		Gfx()->GetTextSize(text_score, m_fontId, &w, &h);
-		Gfx()->GetTextSize(text_level, m_fontId, &w, &h);
-		Gfx()->GetTextSize(text_speed, m_fontId, &w, &h);
-		Gfx()->GetTextSize(text_total_virus, m_fontId, &w, &h);
-		Gfx()->GetTextSize(text_virus_blue, m_fontId, &w, &h);
-		Gfx()->GetTextSize(text_virus_yellow, m_fontId, &w, &h);
-		Gfx()->GetTextSize(text_virus_red, m_fontId, &w, &h);
-
-		Gfx()->DrawString(text_score, m_fontId, 205.0f, 275.0f, Color(255, 255, 255, 255));
-		Gfx()->DrawString(text_level, m_fontId, 205.0f, 325.0f, Color(255, 255, 255, 255));
-		Gfx()->DrawString(text_speed, m_fontId, 205.0f, 375.0f, Color(255, 255, 255, 255));
-		Gfx()->DrawString(text_total_virus, m_fontId, 205.0f, 430.0f, Color(255, 255, 255, 255));
-		Gfx()->DrawString(text_virus_blue, m_fontId, 585.0f, 400.0f, Color(255, 255, 255, 255));
-		Gfx()->DrawString(text_virus_yellow, m_fontId, 585.0f, 440.0f, Color(255, 255, 255, 255));
-		Gfx()->DrawString(text_virus_red, m_fontId, 585.0f, 480.0f, Color(255, 255, 255, 255));
-	}
+	DrawBackground();
 }
 
 void Scene1::Update(float deltaTime)
@@ -59,4 +70,33 @@ void Scene1::Update(float deltaTime)
 	}
 }
 
+void Scene1::OnGameOver()
+{
+	World()->Load("Scene0");
+}
 
+void Scene1::OnScoreChanged(int score)
+{
+	m_clearFeedback.Trigger();
+}
+
+void Scene1::OnPillRotated()
+{
+	m_rotateFeedback.Trigger();
+}
+
+void Scene1::OnPillLock()
+{
+	m_lockFeedback.Trigger();
+}
+
+void Scene1::DrawBackground()
+{
+	RectF dst{
+		0.0f,
+		0.0f,
+		static_cast<float>(homer::Engine::Get()->WindowWidth()),
+		static_cast<float>(homer::Engine::Get()->WindowHeight())
+	};
+	Gfx()->DrawTexture(m_texBackground, dst, Color(255, 255, 255, 255));
+}

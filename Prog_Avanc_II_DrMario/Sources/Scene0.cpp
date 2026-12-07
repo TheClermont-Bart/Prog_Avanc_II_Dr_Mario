@@ -3,10 +3,16 @@
 #include "Sprite.h"
 #include "Atlas.h"
 #include "Animation.h"
-#include "ISfx.h"
 
 void Scene0::Load()
 {
+	m_texBackground = Gfx()->LoadTexture("images/mainmenu_background_resize.png");
+	m_fontId = Gfx()->LoadFont("assets/Super_Arcade.ttf", 48);
+	m_flashTimer = 0.0f;
+	m_showText = true;
+	m_musicId = homer::Engine::Get()->Sound()->LoadMusic("audio/mainmenu_ambient.mp3");
+	m_sfxId = homer::Engine::Get()->Sound()->LoadSound("audio/mainmenu_click.mp3");
+
 	homer::Entity* entity = Instantiate("Animation");
 	entity->x = 585.0f;
 	entity->y = 415.0f;
@@ -16,14 +22,8 @@ void Scene0::Load()
 	anima->AddClip("idle", 0, 2, 1.0f);
 	anima->Play("idle", true);
 	anima->SetScale(5.0f);
-
-	m_musicId = homer::Engine::Get()->Sound()->LoadMusic("audio/mainmenu_ambient.mp3");
-	m_sfxId = homer::Engine::Get()->Sound()->LoadSound("audio/mainmenu_click.mp3");
-	homer::Engine::Get()->Sound()->PlayMusic(m_musicId, 1);
-
-	m_fontId = Gfx()->LoadFont("assets/Super_Arcade.ttf", 48);
-	m_flashTimer = 0.0f;
-	m_showText = true;
+	
+	homer::Engine::Get()->Sound()->PlayMusic(m_musicId, -1);
 }
 
 void Scene0::Update(float deltatime)
@@ -31,7 +31,6 @@ void Scene0::Update(float deltatime)
 	if (Input()->IsKeyDown(static_cast<int>(EKey::EKEY_RETURN)))
 	{
 		homer::Engine::Get()->Sound()->PlaySFX(m_sfxId);
-		Unload(); //Verifier si c'est nécessaire de faire un unload ici, car le load de la scene suivante va se faire juste après
 		World()->Load("Scene1");
 	}
 
@@ -45,14 +44,7 @@ void Scene0::Update(float deltatime)
 
 void Scene0::Draw()
 {
-	size_t bg = Gfx()->LoadTexture("images/mainmenu_background_resize.png");
-	RectF dst{
-		0.0f, 
-		0.0f,
-		static_cast<float>(homer::Engine::Get()->WindowWidth()),
-		static_cast<float>(homer::Engine::Get()->WindowHeight())
-	};
-	Gfx()->DrawTexture(bg, dst, Color(255, 255, 255, 255));
+	DrawBackground();
 
 	if (m_showText && m_fontId != static_cast<size_t>(-1))
 	{
@@ -67,6 +59,17 @@ void Scene0::Draw()
 		Gfx()->DrawString(text, m_fontId, x, y-offset, Color(255, 255, 255, 255));
 	}
 	
+}
+
+void Scene0::DrawBackground()
+{
+	RectF dst{
+		0.0f,
+		0.0f,
+		static_cast<float>(homer::Engine::Get()->WindowWidth()),
+		static_cast<float>(homer::Engine::Get()->WindowHeight())
+	};
+	Gfx()->DrawTexture(m_texBackground, dst, Color(255, 255, 255, 255));
 }
 
 void Scene0::Unload()
