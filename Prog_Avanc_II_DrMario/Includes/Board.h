@@ -23,7 +23,21 @@ private:
 	size_t m_texVirusRed = 0;
 	size_t m_texVirusBlue = 0;
 	size_t m_texVirusYellow = 0;
+	/// <summary>
+	/// draws the grid cells
+	/// </summary>
+	/// <param name="game"></param>
 	void DrawGridCells(Game& game);
+	/// <summary>
+	/// draws the active pill
+	/// </summary>
+	/// <param name="game"></param>
 	void DrawActivePill(Game& game);
+	/// <summary>
+	/// draws a half of a pill
+	/// </summary>
+	/// <param name="cellX"></param>
+	/// <param name="cellY"></param>
+	/// <param name="color"></param>
 	void DrawPillHalf(int cellX, int cellY, PillColor color);
 };
