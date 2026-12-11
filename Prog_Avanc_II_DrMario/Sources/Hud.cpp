@@ -42,7 +42,7 @@ void Hud::Draw()
 	}
 }
 
-void Hud::OnScoreChanged(int score)
+void Hud::OnScoreChange(int score)
 {
 	m_score = score;
 }

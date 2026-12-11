@@ -16,7 +16,7 @@ public:
 	void Update(float deltaTime) override;
 	void Unload() override;
 	void OnGameOver() override;
-	void OnScoreChanged(int score) override;
+	void OnScoreChange(int score) override;
 	void OnPillRotated() override;
 	void OnPillLock() override;
 private:

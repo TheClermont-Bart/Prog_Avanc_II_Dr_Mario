@@ -75,7 +75,7 @@ void Scene1::OnGameOver()
 	World()->Load("Scene0");
 }
 
-void Scene1::OnScoreChanged(int score)
+void Scene1::OnScoreChange(int score)
 {
 	m_clearFeedback.Trigger();
 }

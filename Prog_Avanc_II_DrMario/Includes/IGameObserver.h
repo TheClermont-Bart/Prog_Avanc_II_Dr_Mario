@@ -4,7 +4,7 @@ class IGameObserver
 {
 public:
 	virtual ~IGameObserver() = default;
-	virtual void OnScoreChanged(int score){}
+	virtual void OnScoreChange(int score){}
 	virtual void OnSpeedChanged(int speed){}
 	virtual void OnLevelChange(int level, bool showClear){}
 	virtual void OnVirusCountChanged(int total, int blue, int red, int yellow){}

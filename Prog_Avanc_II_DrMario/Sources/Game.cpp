@@ -274,7 +274,7 @@ void Game::NotifyScoreChanged()
 {
 	for (IGameObserver* obs : m_observers)
 	{
-		obs->OnScoreChanged(m_score);
+		obs->OnScoreChange(m_score);
 	}
 }
 
